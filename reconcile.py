@@ -5,7 +5,7 @@ Usage:
     python reconcile.py --confirmations /data/confirmations \
                         --open-pos /data/open_pos.csv \
                         --vendors /data/vendor_master.csv \
-                        --out po_ack_reconciliation.xlsx
+                        --out po_acknowledgment_reconciliation.xlsx
 
 Output: one Excel workbook. Lisa starts on the "Action List" tab.
 """
@@ -181,7 +181,7 @@ def reconcile(conf_dir: Path, open_pos: Path, vendors: Path, xwalk_path: Path, e
                                           note=f"{how}; {a.file}"))
             else:
                 doc_issues.append(dict(file=a.file, vendor=lines[0].vendor_name, po=po,
-                                       issue=f"Ack line {l.vendor_pn or l.description} ({l.qty:,.0f} @ {l.unit_price}) "
+                                       issue=f"Acknowledgment line {l.vendor_pn or l.description} ({l.qty:,.0f} @ {l.unit_price}) "
                                              "could not be matched to any line on the PO.",
                                        action="Vendor may have added/substituted an item. Check and add to pn_crosswalk.csv."))
 
@@ -209,10 +209,10 @@ def evaluate(pl: POLine, res: Result) -> dict:
     issues, checks, info = [], [], []   # issues: discrepancy; checks: worth a look; info: FYI only
 
     if not docs:
-        row.update(status="NO ACK RECEIVED", severity=1, issues="No acknowledgment received for this PO.",
+        row.update(status="NO ACKNOWLEDGMENT", severity=1, issues="No acknowledgment received for this PO.",
                    checks="", action="Chase vendor for an acknowledgment.")
         return row
-    if all(a.doc_type == "ack_no_schedule" for a in docs):
+    if all(a.doc_type == "acknowledgment_no_schedule" for a in docs):
         row.update(status="NO COMMITMENT", severity=1, source=", ".join(a.file for a in docs),
                    vendor_ref=", ".join(a.vendor_ref or "" for a in docs), ack_date=max(a.doc_date for a in docs),
                    issues="Vendor acknowledged receipt but committed no quantity or date.", checks="",
@@ -290,14 +290,14 @@ def evaluate(pl: POLine, res: Result) -> dict:
             info.append(f"Vendor gave a week range ({lines[0].promise_text}); compared using its last day.")
         ack_dt = row["ack_date"]
         if ack_dt and promise < ack_dt:
-            checks.append(f"Promise date {promise:%m/%d/%Y} was already past when the ack was sent "
+            checks.append(f"Promise date {promise:%m/%d/%Y} was already past when the acknowledgment was sent "
                           f"({ack_dt:%m/%d/%Y}).")
             todo.append("Ask vendor whether it has actually shipped and get a real date.")
 
     # document-level soft flags
     for a in m_acks.values():
         if a.doc_type == "invoice":
-            checks.append(f"{a.file} is an INVOICE ('goods shipped'), not an acknowledgment - no ack on file.")
+            checks.append(f"{a.file} is an INVOICE ('goods shipped'), not an acknowledgment - no acknowledgment on file.")
             todo.append("Check receiving for this shipment; pass invoice to AP only once received.")
         if a.doc_type == "revision":
             info.append(f"Uses revised confirmation {a.file}; earlier one superseded.")
@@ -327,7 +327,7 @@ def main():
     ap.add_argument("--vendors", default="/data/vendor_master.csv", type=Path)
     ap.add_argument("--crosswalk", default=HERE / "config" / "pn_crosswalk.csv", type=Path)
     ap.add_argument("--eur-usd", default=EUR_USD, type=float)
-    ap.add_argument("--out", default="po_ack_reconciliation.xlsx", type=Path)
+    ap.add_argument("--out", default="po_acknowledgment_reconciliation.xlsx", type=Path)
     args = ap.parse_args()
 
     res = reconcile(args.confirmations, args.open_pos, args.vendors, args.crosswalk, args.eur_usd)
@@ -339,7 +339,7 @@ def main():
     for r in rows:
         counts[r["status"]] += 1
     print(f"Read {len(res.acks)} PDFs, {len(rows)} open PO lines -> {args.out}")
-    for k in ["DROPPED", "NO ACK RECEIVED", "NO COMMITMENT", "DISCREPANCY", "CONFIRMED - CHECK", "CONFIRMED"]:
+    for k in ["DROPPED", "NO ACKNOWLEDGMENT", "NO COMMITMENT", "DISCREPANCY", "CONFIRMED - CHECK", "CONFIRMED"]:
         print(f"  {k:<18} {counts[k]}")
     print(f"  document issues    {len(res.doc_issues)}")
     print(f"  new PN mappings    {len(res.new_xwalk)}")

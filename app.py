@@ -36,7 +36,7 @@ def run(folder: str, rate: float, _stamp: float):
     res = reconcile(conf, d / "open_pos.csv", d / "vendor_master.csv", xw, rate)
     rows = [evaluate(pl, res) for pl in res.po_lines]
     vendors = {r["vendor_id"]: r for r in load_csv(d / "vendor_master.csv")}
-    out = Path(tempfile.mkdtemp()) / "po_ack_reconciliation.xlsx"
+    out = Path(tempfile.mkdtemp()) / "po_acknowledgment_reconciliation.xlsx"
     write_workbook(out, rows, res, vendors, load_csv(xw))
     pdf_paths = {p.name: p for p in conf.rglob("*") if p.suffix.lower() == ".pdf"}
     return res, rows, vendors, out.read_bytes(), pdf_paths
@@ -112,7 +112,7 @@ NOT_FLAGGED = ("Shown as FYI, not flagged: split deliveries ('part 1 of 2', quan
 def issues_for(r: dict) -> list[tuple[str, str, str]]:
     """Every issue on one PO line, named as in CHECKS."""
     out = []
-    if r["status"] == "NO ACK RECEIVED":
+    if r["status"] == "NO ACKNOWLEDGMENT":
         out.append(("🔴", "No acknowledgment", "nothing received from the vendor for this PO."))
     if r["status"] == "DROPPED":
         out.append(("🔴", "Dropped line", f"ordered {fmt_qty(r['qty_ordered'])} @ {fmt_price(r['po_price'])}, "
@@ -177,7 +177,7 @@ c[0].metric("Open POs", df.po.nunique())
 c[1].metric("Need action", n_issue_po)
 c[2].metric("Worth a look", int((po_sev == 3).sum()))
 c[3].metric("Confirmed clean", int((po_sev == 4).sum()))
-c[4].download_button("⬇ Excel workbook", xlsx, "po_ack_reconciliation.xlsx", width="stretch",
+c[4].download_button("⬇ Excel workbook", xlsx, "po_acknowledgment_reconciliation.xlsx", width="stretch",
                      mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 st.caption(f"{len(res.acks)} vendor PDFs read from {fp} · 🔴 action needed · 🟠 price only · "
            "🟡 worth a look · 🟢 matches the PO. Highlights on each PDF show the values we matched "

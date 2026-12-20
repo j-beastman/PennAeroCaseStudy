@@ -41,7 +41,7 @@ class Ack:
     po_number: str | None
     doc_date: date | None
     vendor_ref: str | None
-    doc_type: str = "acknowledgment"   # acknowledgment | revision | invoice | ack_no_schedule
+    doc_type: str = "acknowledgment"   # acknowledgment | revision | invoice | acknowledgment_no_schedule
     part: str | None = None            # e.g. "1 of 2" for split confirmations
     ocr: bool = False
     lines: list[AckLine] = field(default_factory=list)
@@ -168,7 +168,7 @@ def parse_liberty(text, toks, ack):
                                      us_date(prom), prom, process_code=proc))
             i += 4
     if not ack.lines:
-        ack.doc_type = "ack_no_schedule"
+        ack.doc_type = "acknowledgment_no_schedule"
         ack.notes.append("Receipt acknowledged but no quantity/date committed")
     ack.notes.append("Liberty does not print prices")
 
@@ -233,7 +233,7 @@ def extract(path: Path) -> Ack:
                 ack.error = f"Parser error: {e}"
             if not ack.po_number:
                 ack.error = ack.error or "No PO number found"
-            elif not ack.lines and ack.doc_type != "ack_no_schedule":
+            elif not ack.lines and ack.doc_type != "acknowledgment_no_schedule":
                 ack.error = ack.error or "No line items found"
             return ack
     po = PO_RE.search(text)
