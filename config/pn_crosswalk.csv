@@ -1,0 +1,6 @@
+vendor_id,vendor_pn,our_pn,status,note
+V002,APH-441,CHB-9472-3,inferred - please confirm,Heritage own PN. Matched on price ($0.84) and line position across 5 acks.
+V002,APH-441-OS,CHB-9472-4,inferred - please confirm,Heritage own PN. Matched on price ($0.86) on PO-4500050012 / -0015.
+V005,OST-CAR-A-100,TOOL-INS-CAR,inferred - please confirm,Ostmark own PN. EUR 16.744 x 1.087 = USD 18.20 PO price.
+V003,PASV,PLAT-PASV,confirmed,Liberty process code (printed in Process column).
+V003,CAD,PLAT-CAD,confirmed,Liberty process code (printed in Process column).

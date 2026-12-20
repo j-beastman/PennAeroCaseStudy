@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+output/
+*.pyc
+.DS_Store
+data/beacon_erp.db
